@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>WS Chat Tester</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 20px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        background: #0f172a;
+        color: #e2e8f0;
+      }
+      .container {
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: calc(100vh - 40px);
+      }
+      .row {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+      }
+      input[type='text'] {
+        flex: 1;
+        padding: 8px 12px;
+        background: #1e293b;
+        color: #f8fafc;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 14px;
+      }
+      input:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+      button {
+        padding: 8px 14px;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        background: #2563eb;
+        color: #ffffff;
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+      button.secondary {
+        background: #334155;
+      }
+      button.danger {
+        background: #dc2626;
+        border-color: #b91c1c;
+      }
+      button:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      .status {
+        font-size: 12px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: #334155;
+        color: #cbd5e1;
+        white-space: nowrap;
+      }
+      .status.connected {
+        background: #14532d;
+        color: #86efac;
+      }
+      .status.connecting {
+        background: #713f12;
+        color: #fde047;
+      }
+      .status.error {
+        background: #7f1d1d;
+        color: #fca5a5;
+      }
+      #log {
+        flex: 1;
+        overflow-y: auto;
+        background: #020617;
+        border: 1px solid #334155;
+        border-radius: 6px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+      .entry {
+        display: flex;
+        gap: 8px;
+        word-break: break-word;
+        white-space: pre-wrap;
+      }
+      .time {
+        color: #64748b;
+        flex-shrink: 0;
+      }
+      .tag {
+        font-weight: bold;
+        flex-shrink: 0;
+        min-width: 34px;
+      }
+      .entry.in .tag {
+        color: #4ade80;
+      }
+      .entry.out .tag {
+        color: #60a5fa;
+      }
+      .entry.sys .tag {
+        color: #94a3b8;
+      }
+      .entry.err .tag {
+        color: #f87171;
+      }
+      .entry.sys .text {
+        color: #94a3b8;
+      }
+      .entry.err .text {
+        color: #fca5a5;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <div class="row">
+        <input
+          id="wsUrl"
+          type="text"
+          value="ws://localhost:3000"
+          placeholder="ws://localhost:3000/ws"
+        />
+        <button id="connectBtn" type="button">Connect</button>
+        <button id="disconnectBtn" type="button" class="danger" disabled>Disconnect</button>
+        <span id="status" class="status">Disconnected</span>
+      </div>
+
+      <div id="log"></div>
+
+      <form id="chatForm" class="row">
+        <input
+          id="messageInput"
+          type="text"
+          placeholder="Ketik pesan string lalu Enter..."
+          autocomplete="off"
+          disabled
+        />
+        <button id="sendBtn" type="submit" disabled>Send</button>
+        <button id="clearBtn" type="button" class="secondary">Clear</button>
+      </form>
+    </div>
+
+    <script>
+      const wsUrlInput = document.getElementById('wsUrl');
+      const connectBtn = document.getElementById('connectBtn');
+      const disconnectBtn = document.getElementById('disconnectBtn');
+      const statusEl = document.getElementById('status');
+      const logEl = document.getElementById('log');
+      const chatForm = document.getElementById('chatForm');
+      const messageInput = document.getElementById('messageInput');
+      const sendBtn = document.getElementById('sendBtn');
+      const clearBtn = document.getElementById('clearBtn');
+
+      let ws = null;
+
+      function now() {
+        return new Date().toLocaleTimeString('en-GB', { hour12: false });
+      }
+
+      function appendLog(type, tag, text) {
+        const entry = document.createElement('div');
+        entry.className = `entry ${type}`;
+
+        const timeEl = document.createElement('span');
+        timeEl.className = 'time';
+        timeEl.textContent = `[${now()}]`;
+
+        const tagEl = document.createElement('span');
+        tagEl.className = 'tag';
+        tagEl.textContent = tag;
+
+        const textEl = document.createElement('span');
+        textEl.className = 'text';
+        textEl.textContent = text;
+
+        entry.append(timeEl, tagEl, textEl);
+        logEl.appendChild(entry);
+        logEl.scrollTop = logEl.scrollHeight;
+      }
+
+      function setState(state) {
+        statusEl.className = 'status';
+        if (state === 'connecting') {
+          statusEl.textContent = 'Connecting...';
+          statusEl.classList.add('connecting');
+          wsUrlInput.disabled = true;
+          connectBtn.disabled = true;
+          disconnectBtn.disabled = false;
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+        } else if (state === 'connected') {
+          statusEl.textContent = 'Connected';
+          statusEl.classList.add('connected');
+          wsUrlInput.disabled = true;
+          connectBtn.disabled = true;
+          disconnectBtn.disabled = false;
+          messageInput.disabled = false;
+          sendBtn.disabled = false;
+          messageInput.focus();
+        } else if (state === 'error') {
+          statusEl.textContent = 'Error';
+          statusEl.classList.add('error');
+          wsUrlInput.disabled = false;
+          connectBtn.disabled = false;
+          disconnectBtn.disabled = true;
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+        } else {
+          statusEl.textContent = 'Disconnected';
+          wsUrlInput.disabled = false;
+          connectBtn.disabled = false;
+          disconnectBtn.disabled = true;
+          messageInput.disabled = true;
+          sendBtn.disabled = true;
+        }
+      }
+
+      function connect() {
+        const url = wsUrlInput.value.trim();
+        if (!url.startsWith('ws://') && !url.startsWith('wss://')) {
+          appendLog('err', 'ERR', 'URL must be start with ws:// atau wss://');
+          return;
+        }
+
+        if (ws && (ws.readyState === WebSocket.OPEN || ws.readyState === WebSocket.CONNECTING)) {
+          return;
+        }
+
+        let socket;
+        try {
+          socket = new WebSocket(url);
+        } catch (err) {
+          appendLog('err', 'ERR', `Gagal membuat koneksi: ${err.message}`);
+          setState('error');
+          return;
+        }
+
+        ws = socket;
+        let hadError = false;
+        setState('connecting');
+        appendLog('sys', 'SYS', `Menghubungkan ke ${url}...`);
+
+        socket.addEventListener('open', () => {
+          if (ws !== socket) return;
+          setState('connected');
+          appendLog('sys', 'SYS', 'Koneksi terbuka.');
+        });
+
+        socket.addEventListener('message', async (event) => {
+          if (ws !== socket) return;
+          let data;
+          if (typeof event.data === 'string') {
+            data = event.data;
+          } else if (event.data instanceof Blob) {
+            data = await event.data.text();
+          } else if (event.data instanceof ArrayBuffer) {
+            data = new TextDecoder().decode(event.data);
+          } else {
+            data = String(event.data);
+          }
+          appendLog('in', 'IN', data);
+        });
+
+        socket.addEventListener('error', () => {
+          if (ws !== socket) return;
+          hadError = true;
+          appendLog('err', 'ERR', 'Terjadi error pada koneksi WebSocket.');
+          setState('error');
+        });
+
+        socket.addEventListener('close', (event) => {
+          if (ws !== socket) return;
+          ws = null;
+          setState(hadError ? 'error' : 'disconnected');
+          appendLog(
+            'sys',
+            'SYS',
+            `Koneksi ditutup (code: ${event.code}, reason: ${event.reason || '-'}, clean: ${event.wasClean})`,
+          );
+        });
+      }
+
+      function disconnect() {
+        if (ws) {
+          ws.close(1000, 'Client disconnect');
+        }
+      }
+
+      connectBtn.addEventListener('click', connect);
+      disconnectBtn.addEventListener('click', disconnect);
+
+      wsUrlInput.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          connect();
+        }
+      });
+
+      chatForm.addEventListener('submit', (event) => {
+        event.preventDefault();
+        if (!ws || ws.readyState !== WebSocket.OPEN) {
+          appendLog('err', 'ERR', 'Belum terhubung ke server.');
+          return;
+        }
+
+        const msg = messageInput.value;
+        if (msg.length === 0) return;
+
+        ws.send(msg);
+        appendLog('out', 'OUT', msg);
+        messageInput.value = '';
+        messageInput.focus();
+      });
+
+      clearBtn.addEventListener('click', () => {
+        logEl.replaceChildren();
+      });
+    </script>
+  </body>
+</html>
