@@ -12,7 +12,7 @@ Public APIs may change between `0.x` releases.
 Run this command once the exact versions are available on npm. For candidate archives, install the matching core and plugin tarballs in the same command and keep any transport versions shown here.
 
 ```sh
-npm install --strict-peer-deps --save-exact minahasa@0.0.13 "@minahasa.js/ws@0.0.1" ws@8.23.3
+npm install --strict-peer-deps --save-exact minahasa@0.0.14 "@minahasa.js/ws@0.0.2" ws@8.23.3
 ```
 
 For TypeScript projects, install the type declarations for the native WebSocket callbacks.
@@ -43,14 +43,16 @@ Connect with `new WebSocket('ws://localhost:3000/echo')`. Use `ws({ schema: { in
 
 See the [Minahasa.js Realtime Guide](https://minahasajs.bintvn.com/guide/realtime) for local setup, typed engine lookup, and AsyncAPI.
 
-To mount on a virtual host, add `"@minahasa.js/virtual-host@0.0.0"` to the install command and follow the [virtual-host example](https://minahasajs.bintvn.com/guide/plugins/ws).
+To mount on a virtual host, add `"@minahasa.js/virtual-host@0.0.1"` to the install command and follow the [virtual-host example](https://minahasajs.bintvn.com/guide/plugins/ws).
 
 ## Compatibility with Minahasa 0.0.12
 
-Plugin 0.0.1 also accepts core 0.0.12. Use that core version’s `VirtualHost` import and CLI entry in existing applications. The repository’s `examples/minimal` remains a runnable baseline using the published plugin 0.0.0 and core 0.0.12.
+Plugin 0.0.2 also accepts core 0.0.12. Use that core version’s `VirtualHost` import and CLI entry in existing applications. The repository example uses the current candidate versions.
 
 Once plugin 0.0.1 is in the registry, the compatible upgrade command for that core version is below.
 
 ```sh
 npm install --strict-peer-deps --save-exact minahasa@0.0.12 "@minahasa.js/ws@0.0.1" ws@8.23.3
 ```
+
+For CLI commands with core 0.0.14, install `@minahasa.js/cli@0.0.0` separately. Use a regular dependency when production runs `minahasa start`; otherwise a dev dependency is sufficient.
