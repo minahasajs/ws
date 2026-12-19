@@ -1,6 +1,6 @@
 {
   "name": "@minahasa.js/ws",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "WebSocket plugin for Minahasa.js",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -59,13 +59,13 @@
   },
   "homepage": "https://minahasajs.bintvn.com/guide/plugins/ws",
   "peerDependencies": {
-    "minahasa": "^0.0.12 || 0.0.13",
+    "minahasa": "^0.0.12 || 0.0.13 || 0.0.14",
     "ws": "8.23.3"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/ws": "8.18.2",
-    "minahasa": "^0.0.12",
+    "minahasa": "0.0.14",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2",
     "ws": "8.23.3"

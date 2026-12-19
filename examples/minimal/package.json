@@ -12,8 +12,10 @@
   "author": "Bintan <hello@bintvn.com> (https://bintvn.com/)",
   "type": "module",
   "dependencies": {
-    "@minahasa.js/ws": "^0.0.0",
-    "minahasa": "^0.0.12",
+    "@minahasa.js/cli": "0.0.0",
+    "@minahasa.js/virtual-host": "0.0.1",
+    "@minahasa.js/ws": "0.0.2",
+    "minahasa": "0.0.14",
     "ws": "^8.23.3"
   },
   "devDependencies": {

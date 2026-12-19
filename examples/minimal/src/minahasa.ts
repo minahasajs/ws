@@ -1,4 +1,5 @@
-import { defineApp, VirtualHost } from 'minahasa';
+import { defineApp } from 'minahasa';
+import { VirtualHost } from '@minahasa.js/virtual-host';
 import { ws } from '@minahasa.js/ws';
 
 const localhost = new VirtualHost({
