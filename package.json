@@ -1,6 +1,6 @@
 {
   "name": "@minahasa.js/ws",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "WebSocket plugin for Minahasa.js",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -19,15 +19,15 @@
     }
   },
   "scripts": {
-    "build": "npm run clean && npm run build:esm && npm run build:cjs",
+    "build": "npm run clean && npm run format:check && npm run build:esm && npm run build:cjs",
     "build:esm": "tsc -p tsconfig.esm.json",
     "build:cjs": "tsc -p tsconfig.cjs.json && node -e \"require('node:fs').writeFileSync('dist/cjs/package.json', JSON.stringify({ type: 'commonjs' }, null, 2))\"",
     "clean": "node -e \"for (const d of ['dist/esm', 'dist/cjs']) require('node:fs').rmSync(d, { recursive: true, force: true })\"",
     "dev": "node scripts/dev.mjs",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "prepack": "npm run format:check && npm run build",
-    "prepublishOnly": "npm run format:check && npm run build",
+    "prepack": "npm run build",
+    "prepublishOnly": "npm run build",
     "typecheck": "tsc --noEmit"
   },
   "files": [

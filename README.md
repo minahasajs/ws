@@ -9,16 +9,16 @@ Mount native WebSocket connections on a Minahasa application, virtual host, or r
 
 Public APIs may change between `0.x` releases.
 
-Run this command once the exact versions are available on npm. For candidate archives, install the matching core and plugin tarballs in the same command and keep any transport versions shown here.
+## Installation
 
 ```sh
-npm install --strict-peer-deps --save-exact minahasa@0.0.14 "@minahasa.js/ws@0.0.2" ws@8.23.3
+npm install minahasa@ "@minahasa.js/ws" ws@8.23.3
 ```
 
 For TypeScript projects, install the type declarations for the native WebSocket callbacks.
 
 ```sh
-npm install --save-dev --save-exact @types/ws@8.18.2
+npm install --D @types/ws@8.18.2
 ```
 
 ```ts
@@ -42,17 +42,3 @@ export default defineApp({ app });
 Connect with `new WebSocket('ws://localhost:3000/echo')`. Use `ws({ schema: { incoming, outgoing }, onMessage })` for managed JSON validation. Each mounted definition has its own WebSocket server and closes when its mount is stopped or removed.
 
 See the [Minahasa.js Realtime Guide](https://minahasajs.bintvn.com/guide/realtime) for local setup, typed engine lookup, and AsyncAPI.
-
-To mount on a virtual host, add `"@minahasa.js/virtual-host@0.0.1"` to the install command and follow the [virtual-host example](https://minahasajs.bintvn.com/guide/plugins/ws).
-
-## Compatibility with Minahasa 0.0.12
-
-Plugin 0.0.2 also accepts core 0.0.12. Use that core version’s `VirtualHost` import and CLI entry in existing applications. The repository example uses the current candidate versions.
-
-Once plugin 0.0.1 is in the registry, the compatible upgrade command for that core version is below.
-
-```sh
-npm install --strict-peer-deps --save-exact minahasa@0.0.12 "@minahasa.js/ws@0.0.1" ws@8.23.3
-```
-
-For released CLI commands with core 0.0.14, install `@minahasa.js/cli` separately. Use a regular dependency when production runs `minahasa start`; otherwise a dev dependency is sufficient. The repository example uses the unreleased global CLI workflow; see the [migration preview](https://github.com/bintvn/minahasa/blob/main/docs/next/global-cli.md). This plugin retains its core peer requirement.
